@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="StrassCity"/>
+<meta name="description" content="L'app indispensable de Strasbourg"/>
+<title>StrassCity</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22StrassCity%22,%22short_name%22:%22StrassCity%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%230A0F1E%22,%22theme_color%22:%22%230A0F1E%22}"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --bg: #0A0F1E;
+  --bg2: #0E1428;
+  --bg3: #131929;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #FFFFFF;
+  --text2: rgba(255,255,255,0.6);
+  --text3: rgba(255,255,255,0.35);
+  --blue: #0057B8;
+  --blue-light: #1A8FFF;
+  --blue-glow: rgba(26,143,255,0.3);
+  --red: #FF3A5C;
+  --red-glow: rgba(255,58,92,0.3);
+  --green: #00E676;
+  --green-glow: rgba(0,230,118,0.25);
+  --orange: #FF9500;
+  --orange-glow: rgba(255,149,0,0.25);
+  --purple: #BF5AF2;
+  --purple-glow: rgba(191,90,242,0.25);
+  --gold: #FFD60A;
+  --teal: #00E5FF;
+  --teal-glow: rgba(0,229,255,0.2);
+  --nav-h: 90px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --font-display: 'Unbounded', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --transition: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* ═══════════════════════════════════════
+   SPLASH / LOGIN
+═══════════════════════════════════════ */
+#splash {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+.splash-bg {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden;
+}
+.splash-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+.splash-orb:nth-child(1) { width:400px;height:400px;background:rgba(0,87,184,0.35);top:-100px;left:-100px;animation-delay:0s; }
+.splash-orb:nth-child(2) { width:300px;height:300px;background:rgba(255,58,92,0.2);bottom:-50px;right:-80px;animation-delay:-3s; }
+.splash-orb:nth-child(3) { width:250px;height:250px;background:rgba(0,229,255,0.15);top:50%;left:50%;animation-delay:-5s; }
+
+@keyframes orbFloat {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(30px,20px) scale(1.1); }
+}
+
+.splash-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.splash-content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  animation: splashIn 0.8s var(--spring) forwards;
+}
+@keyframes splashIn {
+  from { opacity:0; transform: scale(0.8) translateY(30px); }
+  to { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.splash-logo {
+  width: 88px; height: 88px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 900;
+  color: white;
+  box-shadow: 0 0 60px var(--blue-glow), 0 0 120px rgba(0,87,184,0.2);
+  position: relative;
+  margin-bottom: 8px;
+}
+.splash-logo::after {
+  content:'';
+  position: absolute; inset: -2px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  padding: 1px;
+}
+
+.splash-title {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 900;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff 0%, var(--teal) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.splash-sub {
+  font-size: 13px; color: var(--text3);
+  font-weight: 500; letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 48px;
+}
+
+/* Login form */
+.login-box {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 360px; padding: 0 24px;
+  animation: splashIn 0.8s var(--spring) 0.2s both;
+}
+.login-field {
+  position: relative; margin-bottom: 14px;
+}
+.login-field input {
+  width: 100%;
+  padding: 16px 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.login-field input::placeholder { color: var(--text3); }
+.login-field input:focus {
+  border-color: var(--blue-light);
+  box-shadow: 0 0 0 3px var(--blue-glow);
+}
+.login-btn {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--blue) 0%, #0066D6 50%, var(--teal) 150%);
+  border: none; border-radius: var(--radius-sm);
+  color: white; font-family: var(--font-display);
+  font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
+  cursor: pointer; margin-top: 4px;
+  position: relative; overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 8px 32px var(--blue-glow);
+}
+.login-btn:active { transform: scale(0.97); }
+.login-btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+}
+.login-skip {
+  display: block; text-align: center; margin-top: 20px;
+  color: var(--text3); font-size: 13px;
+  cursor: pointer; transition: color 0.2s;
+}
+.login-skip:hover { color: var(--text2); }
+.login-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 0;
+}
+.login-divider::before, .login-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.login-divider span { color: var(--text3); font-size: 12px; }
+
+/* Social login */
+.social-btn {
+  width: 100%; padding: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text2); font-family: var(--font-body);
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 10px;
+  transition: background 0.2s, transform 0.15s;
+  margin-bottom: 10px;
+}
+.social-btn:active { transform: scale(0.97); background: var(--surface2); }
+
+/* ═══════════════════════════════════════
+   MAIN APP
+═══════════════════════════════════════ */
+#app {
+  position: fixed; inset: 0;
+  display: none; flex-direction: column;
+  overflow: hidden;
+}
+#app.visible { display: flex; }
+
+/* Status Bar */
+.status-bar {
+  height: calc(44px + var(--safe-top));
+  padding-top: var(--safe-top);
+  background: rgba(10,15,30,0.95);
+  backdrop-filter: blur(20px);
+  display: flex; align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 20px; padding-right: 20px;
+  padding-bottom: 8px;
+  position: relative; z-index: 100;
+  border-bottom: 1px solid var(--border);
+}
+.status-time { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.status-right { display: flex; gap: 6px; align-items: center; }
+.status-icon { width:18px; height:18px; opacity:0.7; }
+
+/* Pages */
+.pages {
+  flex: 1; overflow: hidden; position: relative;
+}
+.page {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding-bottom: calc(var(--nav-h) + 20px);
+  opacity: 0; pointer-events: none;
+  transform: translateY(20px) scale(0.98);
+  transition: opacity 0.35s var(--transition), transform 0.35s var(--transition);
+  -webkit-overflow-scrolling: touch;
+}
+.page.active {
+  opacity: 1; pointer-events: all;
+  transform: translateY(0) scale(1);
+}
+.page-scroll { min-height: 100%; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: relative; z-index: 100;
+  height: var(--nav-h);
+  padding-bottom: var(--safe-bottom);
+  background: rgba(10,15,30,0.95);
+  backdrop-filter: blur(30px) saturate(1.5);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: flex-start;
+  padding-top: 10px; gap: 0;
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.4);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; cursor: pointer;
+  padding: 6px 4px;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s var(--spring);
+}
+.nav-item:active { transform: scale(0.88); }
+.nav-icon-wrap {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s var(--spring);
+  position: relative;
+}
+.nav-item.active .nav-icon-wrap {
+  transform: scale(1.1);
+}
+.nav-icon {
+  font-size: 20px;
+  transition: transform 0.25s var(--spring);
+  filter: grayscale(1) opacity(0.4);
+}
+.nav-item.active .nav-icon { filter: grayscale(0) opacity(1); }
+.nav-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.3px;
+  color: var(--text3); transition: color 0.2s;
+  font-family: var(--font-body);
+}
+.nav-item.active .nav-label { color: var(--text); }
+.nav-indicator {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+  opacity: 0; transition: opacity 0.25s;
+}
+.nav-item.active .nav-indicator { opacity: 1; }
+.nav-badge {
+  position: absolute; top: 2px; right: 8px;
+  background: var(--red); color: white;
+  font-size: 9px; font-weight: 800;
+  min-width: 16px; height: 16px;
+  border-radius: 8px; padding: 0 4px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ═══════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════ */
+.section-header {
+  padding: 20px 20px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800;
+}
+.section-more {
+  font-size: 13px; color: var(--blue-light);
+  font-weight: 600; cursor: pointer;
+}
+
+/* ═══════════════════════════════════════
+   HOME PAGE
+═══════════════════════════════════════ */
+.home-hero {
+  position: relative;
+  padding: 20px 20px 0;
+  overflow: hidden;
+}
+.hero-greeting {
+  font-size: 13px; color: var(--text3); font-weight: 500; margin-bottom: 4px;
+}
+.hero-name {
+  font-family: var(--font-display);
+  font-size: 26px; font-weight: 900;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #fff 0%, var(--teal) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 16px;
+}
+
+/* Weather bar */
+.weather-card {
+  background: linear-gradient(135deg, rgba(0,87,184,0.4) 0%, rgba(0,229,255,0.15) 100%);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 16px;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.weather-card::before {
+  content:''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.weather-emoji { font-size: 48px; line-height: 1; }
+.weather-info { flex: 1; }
+.weather-temp {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 900; line-height: 1;
+}
+.weather-desc { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.weather-meta { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.weather-location { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--teal); font-weight: 600; }
+
+/* Quick tiles */
+.quick-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+.quick-tile {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s, border-color 0.2s;
+  position: relative; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-tile:active { transform: scale(0.95); }
+.quick-tile::before {
+  content:''; position: absolute;
+  inset: 0; opacity: 0.06;
+  transition: opacity 0.2s;
+}
+.quick-tile:hover::before, .quick-tile:active::before { opacity: 0.1; }
+.tile-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+.tile-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text3); }
+.tile-value { font-family: var(--font-display); font-size: 18px; font-weight: 800; margin-top: 2px; line-height: 1.1; }
+.tile-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.tile-dot {
+  position: absolute; top: 14px; right: 14px;
+  width: 8px; height: 8px; border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform: scale(1); }
+  50% { opacity:0.5; transform: scale(1.3); }
+}
+
+/* Live strip */
+.live-strip {
+  padding: 16px 20px 0;
+}
+.live-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,58,92,0.15);
+  border: 1px solid rgba(255,58,92,0.3);
+  border-radius: 20px; padding: 6px 12px;
+  margin-bottom: 12px;
+}
+.live-dot { width:6px;height:6px;border-radius:50%;background:var(--red);animation: pulse 1s infinite; }
+.live-text { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--red); }
+
+/* Alert card */
+.alert-card {
+  margin: 0 20px 12px;
+  background: linear-gradient(135deg, rgba(255,149,0,0.15), rgba(255,149,0,0.05));
+  border: 1px solid rgba(255,149,0,0.3);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.alert-card:active { transform: scale(0.97); }
+.alert-icon { font-size: 22px; }
+.alert-content {}
+.alert-title { font-size: 13px; font-weight: 700; color: var(--orange); }
+.alert-text { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+
+/* Scroll row */
+.scroll-row {
+  display: flex; gap: 12px;
+  overflow-x: auto; padding: 12px 20px 0;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.scroll-row::-webkit-scrollbar { display: none; }
+
+/* Tram card */
+.tram-card {
+  min-width: 180px; flex-shrink: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring);
+}
+.tram-card:active { transform: scale(0.95); }
+.tram-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tram-line {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 12px; font-weight: 900;
+  color: white;
+}
+.tram-stop { font-size: 12px; font-weight: 700; flex: 1; }
+.tram-times { display: flex; flex-direction: column; gap: 4px; }
+.tram-time-row { display: flex; justify-content: space-between; align-items: center; }
+.tram-time { font-family: var(--font-display); font-size: 16px; font-weight: 800; }
+.tram-mins {
+  font-size: 11px; font-weight: 700;
+  background: rgba(0,230,118,0.15);
+  border: 1px solid rgba(0,230,118,0.3);
+  color: var(--green); border-radius: 6px;
+  padding: 2px 7px;
+}
+.tram-mins.far { background: rgba(255,149,0,0.15); border-color: rgba(255,149,0,0.3); color: var(--orange); }
+
+/* ═══════════════════════════════════════
+   TRANSPORT PAGE
+═══════════════════════════════════════ */
+.search-bar {
+  margin: 16px 20px 0;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+}
+.search-bar input {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--text); font-family: var(--font-body);
+  font-size: 15px;
+}
+.search-bar input::placeholder { color: var(--text3); }
+
+/* Tab row */
+.tab-row {
+  display: flex; gap: 8px;
+  overflow-x: auto; padding: 14px 20px 0;
+  scrollbar-width: none;
+}
+.tab-row::-webkit-scrollbar { display: none; }
+.tab-pill {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px; font-weight: 600;
+  color: var(--text2); cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab-pill.active {
+  background: var(--blue); border-color: var(--blue);
+  color: white;
+  box-shadow: 0 4px 20px var(--blue-glow);
+}
+
+/* Station list */
+.station-list { padding: 12px 20px 0; }
+.station-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  display: flex; gap: 14px; align-items: center;
+  transition: transform 0.15s, border-color 0.2s;
+}
+.station-item:active { transform: scale(0.97); }
+.station-item:hover { border-color: var(--border2); }
+.station-icon-bg {
+  width: 48px; height: 48px; flex-shrink: 0;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.station-content { flex: 1; min-width: 0; }
+.station-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.station-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.station-right { text-align: right; }
+.station-count { font-family: var(--font-display); font-size: 22px; font-weight: 900; }
+.station-unit { font-size: 11px; color: var(--text3); }
+
+/* ═══════════════════════════════════════
+   MAP / EXPLORE
+═══════════════════════════════════════ */
+.map-placeholder {
+  margin: 16px 20px 0;
+  height: 240px;
+  background: linear-gradient(135deg, #0E1A35 0%, #0A1428 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.map-grid-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 25px 25px;
+}
+.map-pin {
+  position: absolute;
+  font-size: 24px;
+  animation: pinBob 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+}
+@keyframes pinBob {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.map-center-dot {
+  position: absolute; width: 12px; height: 12px;
+  background: var(--blue-light); border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(26,143,255,0.3), 0 0 20px var(--blue-glow);
+  animation: centerPulse 2s ease-in-out infinite;
+}
+@keyframes centerPulse {
+  0%,100% { box-shadow: 0 0 0 4px rgba(26,143,255,0.3), 0 0 20px var(--blue-glow); }
+  50% { box-shadow: 0 0 0 8px rgba(26,143,255,0.15), 0 0 40px var(--blue-glow); }
+}
+.map-overlay-btn {
+  position: absolute; bottom: 14px; right: 14px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border2);
+  border-radius: 10px; padding: 8px 14px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  color: var(--text); display: flex; align-items: center; gap: 6px;
+}
+
+/* Category filter */
+.category-row {
+  display: flex; gap: 10px;
+  overflow-x: auto; padding: 14px 20px 0;
+  scrollbar-width: none;
+}
+.category-row::-webkit-scrollbar { display: none; }
+.cat-btn {
+  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; transition: transform 0.2s var(--spring);
+}
+.cat-btn:active { transform: scale(0.9); }
+.cat-icon-wrap {
+  width: 52px; height: 52px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  transition: all 0.2s;
+}
+.cat-btn.active .cat-icon-wrap {
+  border-color: var(--blue-light);
+  background: rgba(26,143,255,0.15);
+  box-shadow: 0 4px 20px var(--blue-glow);
+}
+.cat-name { font-size: 10px; font-weight: 600; color: var(--text3); }
+
+/* POI cards */
+.poi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 14px 20px 0;
+}
+.poi-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden; cursor: pointer;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s;
+}
+.poi-card:active { transform: scale(0.95); }
+.poi-card-img {
+  height: 90px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  position: relative;
+}
+.poi-card-body { padding: 12px; }
+.poi-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.poi-meta { font-size: 11px; color: var(--text3); }
+.poi-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(0,230,118,0.2); border: 1px solid rgba(0,230,118,0.4);
+  color: var(--green); font-size: 9px; font-weight: 800;
+  border-radius: 6px; padding: 2px 6px;
+}
+
+/* ═══════════════════════════════════════
+   AIR QUALITY PAGE
+═══════════════════════════════════════ */
+.aqi-hero {
+  margin: 16px 20px 0;
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.aqi-number {
+  font-family: var(--font-display);
+  font-size: 80px; font-weight: 900; line-height: 1;
+  margin-bottom: 4px;
+}
+.aqi-label { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.aqi-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.aqi-glow {
+  position: absolute; width: 200px; height: 200px;
+  border-radius: 50%; filter: blur(80px);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0; pointer-events: none;
+}
+.aqi-content { position: relative; z-index: 1; }
+
+.aqi-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px; padding: 14px 20px 0;
+}
+.aqi-stat {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px;
+}
+.aqi-stat-label { font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.aqi-stat-value { font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+.advice-list { padding: 14px 20px 0; }
+.advice-item {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex; gap: 12px; align-items: center;
+}
+.advice-icon { font-size: 22px; }
+.advice-text { font-size: 13px; color: var(--text2); line-height: 1.4; }
+
+/* ═══════════════════════════════════════
+   ESSENCE PAGE
+═══════════════════════════════════════ */
+.essence-hero {
+  margin: 16px 20px 0;
+  background: linear-gradient(135deg, rgba(255,58,92,0.15) 0%, rgba(255,149,0,0.1) 100%);
+  border: 1px solid rgba(255,149,0,0.25);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.essence-price { font-family: var(--font-display); font-size: 36px; font-weight: 900; }
+.essence-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.essence-trend { text-align: right; }
+.essence-trend-val { font-size: 16px; font-weight: 700; color: var(--green); }
+.essence-trend-label { font-size: 11px; color: var(--text3); }
+
+.fuel-type-row {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding: 14px 20px 0; scrollbar-width: none;
+}
+.fuel-type-row::-webkit-scrollbar { display: none; }
+.fuel-badge {
+  flex-shrink: 0; padding: 8px 16px;
+  border-radius: 20px; border: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; white-space: nowrap;
+  color: var(--text2);
+}
+.fuel-badge.active {
+  background: var(--red); border-color: var(--red); color: white;
+  box-shadow: 0 4px 20px var(--red-glow);
+}
+
+.station-list-fuel { padding: 12px 20px 0; }
+.fuel-station {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  margin-bottom: 10px; cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  transition: transform 0.15s;
+}
+.fuel-station:active { transform: scale(0.97); }
+.fuel-logo {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: var(--surface); display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.fuel-info { flex: 1; }
+.fuel-name { font-size: 15px; font-weight: 700; }
+.fuel-addr { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.fuel-right { text-align: right; }
+.fuel-price { font-family: var(--font-display); font-size: 20px; font-weight: 900; color: var(--green); }
+.fuel-dist { font-size: 11px; color: var(--text3); }
+.fuel-price.expensive { color: var(--red); }
+.fuel-price.mid { color: var(--orange); }
+.savings-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.25);
+  color: var(--green); font-size: 10px; font-weight: 700;
+  border-radius: 6px; padding: 2px 6px; margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════
+   PROFILE PAGE
+═══════════════════════════════════════ */
+.profile-header {
+  padding: 24px 20px 0;
+  display: flex; align-items: center; gap: 16px;
+}
+.avatar {
+  width: 70px; height: 70px; border-radius: 22px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 26px; font-weight: 900;
+  position: relative;
+}
+.avatar::after {
+  content:''; position: absolute; inset: -2px; border-radius: 24px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  padding: 2px;
+}
+.profile-info .profile-name { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.profile-info .profile-tag { font-size: 13px; color: var(--text3); margin-top: 2px; }
+.profile-edit-btn {
+  margin-left: auto;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-xs); padding: 8px 14px;
+  font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text2);
+}
+
+.stats-row {
+  display: flex; gap: 0;
+  margin: 20px 20px 0;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.stat-item {
+  flex: 1; padding: 16px 0; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-val { font-family: var(--font-display); font-size: 20px; font-weight: 900; }
+.stat-lbl { font-size: 10px; color: var(--text3); font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+.settings-group {
+  margin: 20px 20px 0;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.settings-group-title {
+  padding: 12px 16px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3);
+  border-bottom: 1px solid var(--border);
+}
+.settings-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.settings-item:last-child { border-bottom: none; }
+.settings-item:active { background: rgba(255,255,255,0.03); }
+.settings-item-icon { font-size: 20px; }
+.settings-item-text { flex: 1; }
+.settings-item-label { font-size: 14px; font-weight: 600; }
+.settings-item-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.settings-arrow { color: var(--text3); font-size: 16px; }
+
+/* Toggle */
+.toggle {
+  width: 44px; height: 26px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 13px; position: relative; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.toggle.on { background: var(--blue); border-color: var(--blue); }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: white; transition: transform 0.2s var(--spring);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.toggle.on .toggle-thumb { transform: translateX(18px); }
+
+/* ═══════════════════════════════════════
+   EVENTS PAGE
+═══════════════════════════════════════ */
+.events-hero {
+  margin: 16px 20px 0;
+  border-radius: var(--radius);
+  overflow: hidden; position: relative;
+  height: 160px;
+  background: linear-gradient(135deg, #1A0535 0%, #0A1428 60%, #001428 100%);
+  display: flex; align-items: flex-end; padding: 20px;
+}
+.events-hero-bg {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px; opacity: 0.15;
+}
+.events-hero-content { position: relative; z-index: 1; }
+.events-hero-title { font-family: var(--font-display); font-size: 22px; font-weight: 900; line-height: 1.1; }
+.events-hero-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.events-count-badge {
+  position: absolute; top: 14px; right: 14px;
+  background: var(--purple); border-radius: 12px;
+  padding: 6px 12px; font-family: var(--font-display);
+  font-size: 16px; font-weight: 900;
+}
+
+.event-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); margin: 0 20px 10px;
+  overflow: hidden; cursor: pointer;
+  display: flex; transition: transform 0.15s;
+}
+.event-card:active { transform: scale(0.97); }
+.event-date-col {
+  width: 72px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 16px 8px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.event-day { font-family: var(--font-display); font-size: 26px; font-weight: 900; line-height: 1; }
+.event-month { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text3); letter-spacing: 1px; }
+.event-time { font-size: 10px; color: var(--text3); margin-top: 4px; }
+.event-body { flex: 1; padding: 14px 16px; min-width: 0; }
+.event-name { font-size: 14px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+.event-loc { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+.event-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.event-tag {
+  font-size: 10px; font-weight: 700; border-radius: 6px;
+  padding: 3px 8px; border: 1px solid;
+}
+.event-free { background: rgba(0,230,118,0.1); border-color: rgba(0,230,118,0.3); color: var(--green); }
+.event-paid { background: rgba(191,90,242,0.1); border-color: rgba(191,90,242,0.3); color: var(--purple); }
+.event-family { background: rgba(255,214,10,0.1); border-color: rgba(255,214,10,0.3); color: var(--gold); }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast-container {
+  position: fixed; bottom: calc(var(--nav-h) + 16px); left: 20px; right: 20px;
+  z-index: 500; pointer-events: none;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.toast {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px; padding: 12px 20px;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+  animation: toastIn 0.4s var(--spring) forwards;
+  max-width: 340px;
+}
+@keyframes toastIn {
+  from { opacity:0; transform: translateY(20px) scale(0.9); }
+  to { opacity:1; transform: translateY(0) scale(1); }
+}
+.toast.exit {
+  animation: toastOut 0.3s ease forwards;
+}
+@keyframes toastOut {
+  to { opacity:0; transform: translateY(10px) scale(0.95); }
+}
+
+/* ═══════════════════════════════════════
+   LOADING STATE
+═══════════════════════════════════════ */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-xs);
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ═══════════════════════════════════════
+   LOADING SCREEN
+═══════════════════════════════════════ */
+#loader {
+  position: fixed; inset: 0; z-index: 900;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+}
+.loader-logo {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 24px; font-weight: 900;
+  animation: loaderPulse 1s ease-in-out infinite alternate;
+}
+@keyframes loaderPulse {
+  from { box-shadow: 0 0 20px var(--blue-glow); }
+  to { box-shadow: 0 0 60px var(--teal-glow), 0 0 80px var(--blue-glow); }
+}
+.loader-bar {
+  width: 160px; height: 3px;
+  background: var(--surface2); border-radius: 3px; overflow: hidden;
+}
+.loader-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--teal));
+  border-radius: 3px;
+  animation: loaderFill 1.5s ease-in-out forwards;
+}
+@keyframes loaderFill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.loader-text { font-size: 13px; color: var(--text3); font-weight: 500; }
+
+/* ═══════════════════════════════════════
+   VELOHOP BIKES
+═══════════════════════════════════════ */
+.velo-hero {
+  margin: 16px 20px 0;
+  background: linear-gradient(135deg, rgba(0,230,118,0.12) 0%, rgba(0,229,255,0.08) 100%);
+  border: 1px solid rgba(0,230,118,0.25);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex; gap: 20px; align-items: center;
+}
+.velo-big { font-family: var(--font-display); font-size: 60px; font-weight: 900; line-height: 1; color: var(--green); }
+.velo-info {}
+.velo-title { font-size: 16px; font-weight: 700; }
+.velo-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.velo-update { font-size: 11px; color: var(--text3); margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+
+/* ═══════════════════════════════════════
+   MODAL / BOTTOM SHEET
+═══════════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.overlay.visible { opacity: 1; pointer-events: all; }
+.bottom-sheet {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 201;
+  background: var(--bg2);
+  border-top: 1px solid var(--border2);
+  border-radius: 24px 24px 0 0;
+  padding: 0 0 calc(var(--safe-bottom) + 20px);
+  transform: translateY(100%);
+  transition: transform 0.35s var(--spring);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.bottom-sheet.visible { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border2); border-radius: 2px;
+  margin: 12px auto 20px;
+}
+.sheet-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 800;
+  padding: 0 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+.page::-webkit-scrollbar { width: 0; }
+
+/* ═══════════════════════════════════════
+   NOTIFICATION PULSE
+═══════════════════════════════════════ */
+@keyframes navBounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.3); }
+  50% { transform: scale(0.9); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.nav-bounce { animation: navBounce 0.5s var(--spring); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE & MISC
+═══════════════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 16px 20px 0; }
+.p-label {
+  padding: 16px 20px 8px;
+  font-size: 13px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+
+/* PWA install banner */
+.pwa-banner {
+  margin: 12px 20px 0;
+  background: linear-gradient(135deg, rgba(0,87,184,0.2) 0%, rgba(0,229,255,0.1) 100%);
+  border: 1px solid rgba(0,229,255,0.25);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex; gap: 12px; align-items: center;
+  cursor: pointer;
+}
+.pwa-text { flex: 1; font-size: 13px; line-height: 1.4; }
+.pwa-text strong { color: var(--teal); }
+.pwa-close { font-size: 18px; color: var(--text3); cursor: pointer; padding: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOADER ═══ -->
+<div id="loader">
+  <div class="loader-logo">SC</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-text">Chargement de Strasbourg…</div>
+</div>
+
+<!-- ═══ SPLASH / LOGIN ═══ -->
+<div id="splash" style="display:none">
+  <div class="splash-bg">
+    <div class="splash-orb"></div>
+    <div class="splash-orb"></div>
+    <div class="splash-orb"></div>
+    <div class="splash-grid"></div>
+  </div>
+  <div class="splash-content">
+    <div class="splash-logo">SC</div>
+    <div class="splash-title">StrassCity</div>
+    <div class="splash-sub">Strasbourg dans ta poche</div>
+  </div>
+  <div class="login-box">
+    <div class="social-btn" onclick="doSocialLogin('Google')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Continuer avec Google
+    </div>
+    <div class="social-btn" onclick="doSocialLogin('Apple')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Continuer avec Apple
+    </div>
+    <div class="login-divider"><span>ou</span></div>
+    <div class="login-field">
+      <input type="email" id="loginEmail" placeholder="Email" autocomplete="email"/>
+    </div>
+    <div class="login-field">
+      <input type="password" id="loginPass" placeholder="Mot de passe" autocomplete="current-password"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Se connecter →</button>
+    <span class="login-skip" onclick="skipLogin()">Continuer sans compte</span>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══ OVERLAY / BOTTOM SHEET ═══ -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="sheetTitle">Détails</div>
+  <div id="sheetContent" style="padding:0 20px"></div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time" id="statusTime">9:41</span>
+    <div class="status-right">
+      <svg class="status-icon" viewBox="0 0 24 24" fill="white"><path d="M1.77 7.93C5.31 4.41 10.13 2.5 12 2.5s6.69 1.91 10.23 5.43l1.41-1.41C19.7 2.57 16 0.5 12 0.5S4.3 2.57.36 6.52l1.41 1.41zM12 6.5c-2.33 0-4.47.87-6.07 2.29L7.34 10.2c1.22-1.07 2.82-1.7 4.66-1.7s3.44.63 4.66 1.7l1.41-1.41C16.47 7.37 14.33 6.5 12 6.5zm0 5c-1.4 0-2.66.56-3.57 1.47L12 16.5l3.57-3.53A5.03 5.03 0 0012 11.5z"/></svg>
+      <svg class="status-icon" viewBox="0 0 24 24" fill="white"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4zM13 18h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>
+    </div>
+  </div>
+
+  <!-- Pages -->
+  <div class="pages">
+
+    <!-- ── HOME ── -->
+    <div class="page active" id="page-home">
+      <div class="page-scroll">
+
+        <!-- PWA Banner -->
+        <div class="pwa-banner" id="pwaBanner" onclick="installPWA()">
+          <span style="font-size:22px">📲</span>
+          <div class="pwa-text"><strong>Installer l'app</strong> sur ton écran d'accueil pour l'utiliser hors-ligne</div>
+          <span class="pwa-close" onclick="event.stopPropagation();this.parentElement.remove()">×</span>
+        </div>
+
+        <!-- Hero -->
+        <div class="home-hero">
+          <div class="hero-greeting" id="heroGreeting">Bonjour 👋</div>
+          <div class="hero-name" id="heroName">Strasbourg<br>en direct</div>
+
+          <!-- Weather Card -->
+          <div class="weather-card" onclick="openSheet('meteo')">
+            <div class="weather-emoji" id="weatherEmoji">⛅</div>
+            <div class="weather-info">
+              <div class="weather-temp" id="weatherTemp">—°</div>
+              <div class="weather-desc" id="weatherDesc">Chargement…</div>
+              <div class="weather-meta" id="weatherMeta">Humidité — • Vent —</div>
+            </div>
+            <div>
+              <div class="weather-location">📍 Strasbourg</div>
+              <div style="font-size:20px;text-align:center;margin-top:8px;color:var(--text3)">›</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert -->
+        <div class="alert-card" id="alertCard">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-content">
+            <div class="alert-title" id="alertTitle">Chargement des alertes…</div>
+            <div class="alert-text" id="alertText">Récupération des données en cours</div>
+          </div>
+        </div>
+
+        <!-- Quick tiles -->
+        <div class="quick-tiles">
+          <div class="quick-tile" onclick="goTo('transport')" style="background:linear-gradient(135deg,rgba(0,87,184,0.25),rgba(0,87,184,0.08))">
+            <div class="tile-dot" style="background:var(--blue-light)"></div>
+            <span class="tile-icon">🚊</span>
+            <div class="tile-label">Tram & Bus</div>
+            <div class="tile-value" id="tramStatus">En direct</div>
+            <div class="tile-sub">CTS temps réel</div>
+          </div>
+          <div class="quick-tile" onclick="goTo('velo')" style="background:linear-gradient(135deg,rgba(0,230,118,0.2),rgba(0,230,118,0.05))">
+            <div class="tile-dot" style="background:var(--green)"></div>
+            <span class="tile-icon">🚴</span>
+            <div class="tile-label">Vélhop</div>
+            <div class="tile-value" id="veloCount">—</div>
+            <div class="tile-sub">vélos disponibles</div>
+          </div>
+          <div class="quick-tile" onclick="goTo('essence')" style="background:linear-gradient(135deg,rgba(255,58,92,0.2),rgba(255,58,92,0.05))">
+            <div class="tile-dot" style="background:var(--red)"></div>
+            <span class="tile-icon">⛽</span>
+            <div class="tile-label">Carburant</div>
+            <div class="tile-value" id="essencePrice">—</div>
+            <div class="tile-sub">SP95 moins cher</div>
+          </div>
+          <div class="quick-tile" onclick="goTo('air')" style="background:linear-gradient(135deg,rgba(0,229,255,0.2),rgba(0,229,255,0.05))">
+            <div class="tile-dot" id="airDot" style="background:var(--green)"></div>
+            <span class="tile-icon">🌫️</span>
+            <div class="tile-label">Qualité air</div>
+            <div class="tile-value" id="aqiValue">—</div>
+            <div class="tile-sub" id="aqiLabel">Indice ATMO</div>
+          </div>
+        </div>
+
+        <!-- Live trams -->
+        <div class="live-strip">
+          <div class="live-pill"><div class="live-dot"></div><span class="live-text">Live CTS</span></div>
+        </div>
+        <div class="scroll-row" id="tramRow">
+          <div class="tram-card skeleton" style="height:120px;min-width:180px"></div>
+          <div class="tram-card skeleton" style="height:120px;min-width:180px"></div>
+          <div class="tram-card skeleton" style="height:120px;min-width:180px"></div>
+        </div>
+
+        <!-- Events preview -->
+        <div class="section-header" style="margin-top:20px">
+          <div class="section-title">🎉 Ce week-end</div>
+          <div class="section-more" onclick="goTo('events')">Tout voir</div>
+        </div>
+        <div id="homeEvents"></div>
+
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ── TRANSPORT ── -->
+    <div class="page" id="page-transport">
+      <div class="page-scroll">
+        <div class="section-header" style="padding-top:20px">
+          <div class="section-title">🚊 Transport</div>
+        </div>
+
+        <div class="search-bar">
+          <span style="font-size:18px">🔍</span>
+          <input type="text" placeholder="Chercher un arrêt…" id="stopSearch" oninput="filterStops(this.value)"/>
+        </div>
+
+        <div class="tab-row">
+          <div class="tab-pill active" onclick="setTransportTab('tram',this)">Tram</div>
+          <div class="tab-pill" onclick="setTransportTab('bus',this)">Bus</div>
+          <div class="tab-pill" onclick="setTransportTab('velo',this)">Vélhop</div>
+          <div class="tab-pill" onclick="setTransportTab('borne',this)">Recharge 🔌</div>
+        </div>
+
+        <div class="p-label">Prochains passages</div>
+        <div class="station-list" id="stationList"></div>
+
+        <!-- Velohop section -->
+        <div id="veloSection" style="display:none">
+          <div class="velo-hero">
+            <div class="velo-big" id="veloTotal">—</div>
+            <div class="velo-info">
+              <div class="velo-title">Vélos disponibles</div>
+              <div class="velo-sub">En temps réel via GBFS</div>
+              <div class="velo-update">🟢 Actualisé il y a <span id="veloTime">—</span>s</div>
+            </div>
+          </div>
+          <div class="p-label">Stations proches</div>
+          <div class="station-list" id="veloList"></div>
+        </div>
+
+        <!-- Recharge EV -->
+        <div id="borneSection" style="display:none">
+          <div class="p-label">Bornes de recharge</div>
+          <div class="station-list" id="borneList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXPLORE (Velohop + Map) ── -->
+    <div class="page" id="page-velo">
+      <div class="page-scroll">
+        <div class="section-header" style="padding-top:20px">
+          <div class="section-title">🚴 Vélhop</div>
+          <div class="section-more" onclick="refreshVelo()">🔄 Actu</div>
+        </div>
+
+        <div class="velo-hero">
+          <div class="velo-big" id="veloHeroCount">—</div>
+          <div class="velo-info">
+            <div class="velo-title">Vélos dispo</div>
+            <div class="velo-sub">Eurométropole de Strasbourg</div>
+            <div class="velo-update">🟢 Temps réel GBFS</div>
+          </div>
+        </div>
+
+        <!-- Map placeholder -->
+        <div class="map-placeholder">
+          <div class="map-grid-lines"></div>
+          <div class="map-center-dot"></div>
+          <div class="map-pin" style="top:30%;left:45%">🚲</div>
+          <div class="map-pin" style="top:55%;left:60%;animation-delay:-1s">🚲</div>
+          <div class="map-pin" style="top:40%;left:25%;animation-delay:-2s">🚲</div>
+          <div class="map-pin" style="top:65%;left:40%;animation-delay:-0.5s">🚲</div>
+          <div class="map-pin" style="top:25%;left:70%;animation-delay:-1.5s">📍</div>
+          <div class="map-overlay-btn">📍 Ma position</div>
+        </div>
+
+        <div class="p-label">Stations Vélhop</div>
+        <div class="station-list" id="veloPageList"></div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ── AIR QUALITY ── -->
+    <div class="page" id="page-air">
+      <div class="page-scroll">
+        <div class="section-header" style="padding-top:20px">
+          <div class="section-title">🌫️ Qualité de l'air</div>
+          <div class="section-more">ATMO Grand Est</div>
+        </div>
+
+        <div class="aqi-hero" id="aqiHero">
+          <div class="aqi-glow" id="aqiGlow"></div>
+          <div class="aqi-content">
+            <div class="aqi-number" id="aqiBigNum">—</div>
+            <div class="aqi-label" id="aqiBigLabel">Calcul…</div>
+            <div class="aqi-desc" id="aqiBigDesc">Récupération des données ATMO Grand Est…</div>
+          </div>
+        </div>
+
+        <div class="aqi-grid">
+          <div class="aqi-stat">
+            <div class="aqi-stat-label">PM2.5</div>
+            <div class="aqi-stat-value" id="statPM25">— µg/m³</div>
+          </div>
+          <div class="aqi-stat">
+            <div class="aqi-stat-label">NO₂</div>
+            <div class="aqi-stat-value" id="statNO2">— µg/m³</div>
+          </div>
+          <div class="aqi-stat">
+            <div class="aqi-stat-label">O₃</div>
+            <div class="aqi-stat-value" id="statO3">— µg/m³</div>
+          </div>
+          <div class="aqi-stat">
+            <div class="aqi-stat-label">PM10</div>
+            <div class="aqi-stat-value" id="statPM10">— µg/m³</div>
+          </div>
+        </div>
+
+        <div class="p-label">Conseils du jour</div>
+        <div class="advice-list" id="adviceList"></div>
+
+        <div class="p-label">Prévisions 5 jours</div>
+        <div class="scroll-row" id="aqiForecast"></div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ── ESSENCE ── -->
+    <div class="page" id="page-essence">
+      <div class="page-scroll">
+        <div class="section-header" style="padding-top:20px">
+          <div class="section-title">⛽ Carburants</div>
+          <div class="section-more">Prix.gouv.fr</div>
+        </div>
+
+        <div class="essence-hero">
+          <div>
+            <div class="essence-price" id="bestPrice">—</div>
+            <div class="essence-label" id="bestPriceLabel">Prix le + bas à Strasbourg</div>
+          </div>
+          <div class="essence-trend">
+            <div class="essence-trend-val" id="priceTrend">↓ −0,03€</div>
+            <div class="essence-trend-label">vs sem. passée</div>
+          </div>
+        </div>
+
+        <div class="fuel-type-row">
+          <div class="fuel-badge active" onclick="setFuel('SP95',this)">SP95-E5</div>
+          <div class="fuel-badge" onclick="setFuel('SP98',this)">SP98</div>
+          <div class="fuel-badge" onclick="setFuel('Gazole',this)">Gazole</div>
+          <div class="fuel-badge" onclick="setFuel('E85',this)">E85</div>
+          <div class="fuel-badge" onclick="setFuel('GPLc',this)">GPL</div>
+        </div>
+
+        <div class="p-label">Stations à Strasbourg (67000)</div>
+        <div class="station-list-fuel" id="fuelList"></div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ── EVENTS ── -->
+    <div class="page" id="page-events">
+      <div class="page-scroll">
+        <div class="events-hero">
+          <div class="events-hero-bg">🎉</div>
+          <div class="events-count-badge" id="eventsCount">23</div>
+          <div class="events-hero-content">
+            <div class="events-hero-title">Que faire<br>à Strasbourg ?</div>
+            <div class="events-hero-sub">Events, concerts, marchés…</div>
+          </div>
+        </div>
+
+        <div class="tab-row">
+          <div class="tab-pill active" onclick="filterEvents('tout',this)">Tout</div>
+          <div class="tab-pill" onclick="filterEvents('gratuit',this)">Gratuit</div>
+          <div class="tab-pill" onclick="filterEvents('culture',this)">Culture</div>
+          <div class="tab-pill" onclick="filterEvents('sport',this)">Sport</div>
+          <div class="tab-pill" onclick="filterEvents('famille',this)">Famille</div>
+          <div class="tab-pill" onclick="filterEvents('nuit',this)">Nuit</div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div id="eventList"></div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="page" id="page-profile">
+      <div class="page-scroll">
+        <div class="profile-header">
+          <div class="avatar" id="avatarEl">SC</div>
+          <div class="profile-info">
+            <div class="profile-name" id="profileName">Strasbourgeois</div>
+            <div class="profile-tag" id="profileTag">@utilisateur</div>
+          </div>
+          <div class="profile-edit-btn" onclick="editProfile()">Modifier</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-val">0</div>
+            <div class="stat-lbl">Alertes</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">0</div>
+            <div class="stat-lbl">Favoris</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val">0€</div>
+            <div class="stat-lbl">Économisés</div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">Mes alertes</div>
+          <div class="settings-item" onclick="toggleAlert('tram')">
+            <span class="settings-item-icon">🚊</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Perturbations tram</div>
+              <div class="settings-item-sub">Notifications en temps réel</div>
+            </div>
+            <div class="toggle on" id="toggle-tram" onclick="event.stopPropagation();toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="settings-item" onclick="toggleAlert('air')">
+            <span class="settings-item-icon">🌫️</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Alerte qualité air</div>
+              <div class="settings-item-sub">Si indice > 6</div>
+            </div>
+            <div class="toggle on" id="toggle-air" onclick="event.stopPropagation();toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="settings-item">
+            <span class="settings-item-icon">⛽</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Alerte prix essence</div>
+              <div class="settings-item-sub">Si SP95 baisse</div>
+            </div>
+            <div class="toggle" id="toggle-essence" onclick="event.stopPropagation();toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="settings-item">
+            <span class="settings-item-icon">🎉</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Événements du week-end</div>
+              <div class="settings-item-sub">Tous les vendredis à 9h</div>
+            </div>
+            <div class="toggle" id="toggle-events" onclick="event.stopPropagation();toggleSwitch(this)">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">Compte</div>
+          <div class="settings-item">
+            <span class="settings-item-icon">👤</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Mon profil</div>
+            </div>
+            <span class="settings-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <span class="settings-item-icon">🏘️</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Mon quartier</div>
+              <div class="settings-item-sub" id="myQuartier">Non défini</div>
+            </div>
+            <span class="settings-arrow">›</span>
+          </div>
+          <div class="settings-item">
+            <span class="settings-item-icon">🔔</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">Notifications</div>
+            </div>
+            <span class="settings-arrow">›</span>
+          </div>
+          <div class="settings-item" onclick="openSheet('about')">
+            <span class="settings-item-icon">ℹ️</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label">À propos de StrassCity</div>
+            </div>
+            <span class="settings-arrow">›</span>
+          </div>
+          <div class="settings-item" onclick="logout()">
+            <span class="settings-item-icon">🚪</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label" style="color:var(--red)">Se déconnecter</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supabase placeholder -->
+        <div class="settings-group" style="margin-top:12px;border:1px solid rgba(0,229,255,0.2);background:rgba(0,229,255,0.03)">
+          <div class="settings-group-title">🛠 Config Supabase (dev)</div>
+          <div class="settings-item">
+            <span class="settings-item-icon">🔑</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label" style="color:var(--teal)">SUPABASE_URL</div>
+              <div class="settings-item-sub" id="sbUrlDisplay">Non configuré</div>
+            </div>
+          </div>
+          <div class="settings-item">
+            <span class="settings-item-icon">🗄️</span>
+            <div class="settings-item-text">
+              <div class="settings-item-label" style="color:var(--teal)">SUPABASE_ANON_KEY</div>
+              <div class="settings-item-sub">À connecter</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="goTo('home')" id="nav-home">
+      <div class="nav-indicator" style="background:linear-gradient(90deg,var(--blue-light),var(--teal))"></div>
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">🏙️</span>
+      </div>
+      <span class="nav-label">Accueil</span>
+    </div>
+    <div class="nav-item" onclick="goTo('transport')" id="nav-transport">
+      <div class="nav-indicator" style="background:linear-gradient(90deg,var(--blue),var(--blue-light))"></div>
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">🚊</span>
+      </div>
+      <span class="nav-label">Transport</span>
+    </div>
+    <div class="nav-item" onclick="goTo('velo')" id="nav-velo">
+      <div class="nav-indicator" style="background:linear-gradient(90deg,var(--green),var(--teal))"></div>
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">🚴</span>
+      </div>
+      <span class="nav-label">Vélhop</span>
+    </div>
+    <div class="nav-item" onclick="goTo('essence')" id="nav-essence">
+      <div class="nav-indicator" style="background:linear-gradient(90deg,var(--red),var(--orange))"></div>
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">⛽</span>
+      </div>
+      <span class="nav-label">Essence</span>
+    </div>
+    <div class="nav-item" onclick="goTo('events')" id="nav-events">
+      <div class="nav-indicator" style="background:linear-gradient(90deg,var(--purple),var(--blue-light))"></div>
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">🎉</span>
+      </div>
+      <span class="nav-label">Events</span>
+      <div class="nav-badge">5</div>
+    </div>
+    <div class="nav-item" onclick="goTo('profile')" id="nav-profile">
+      <div class="nav-indicator" style="background:linear-gradient(90deg,var(--teal),var(--blue-light))"></div>
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">👤</span>
+      </div>
+      <span class="nav-label">Profil</span>
+    </div>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   SUPABASE PLACEHOLDER - à connecter
+═══════════════════════════════════════════════════ */
+const SUPABASE_URL = ''; // Remplace par ton URL Supabase
+const SUPABASE_ANON_KEY = ''; // Remplace par ta clé anon
+// Usage: fetch(`${SUPABASE_URL}/rest/v1/favoris`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } })
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let currentPage = 'home';
+let currentUser = null;
+let currentFuel = 'SP95';
+let veloData = [];
+let borneData = [];
+let allEvents = [];
+let fuelData = [];
+let veloSeconds = 0;
+
+/* ═══════════════════════════════════════════════════
+   BOOT SEQUENCE
+═══════════════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Show loader then check auth
+  setTimeout(() => {
+    document.getElementById('loader').style.display = 'none';
+    const saved = localStorage.getItem('strasscity_user');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      showApp();
+    } else {
+      document.getElementById('splash').style.display = 'flex';
+    }
+  }, 1800);
+});
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('statusTime').textContent = `${h}:${m}`;
+  // Update greeting
+  const greetEl = document.getElementById('heroGreeting');
+  if (greetEl) {
+    const g = now.getHours() < 12 ? 'Bonjour' : now.getHours() < 18 ? 'Bon après-midi' : 'Bonsoir';
+    greetEl.textContent = `${g} ${currentUser?.name ? currentUser.name : ''}👋`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════════════ */
+function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('⚠️ Remplis tous les champs'); return; }
+  // Simulated login - en prod, appelle Supabase auth
+  const user = { email, name: email.split('@')[0], uid: Date.now() };
+  localStorage.setItem('strasscity_user', JSON.stringify(user));
+  currentUser = user;
+  document.getElementById('splash').style.display = 'none';
+  showApp();
+}
+
+function doSocialLogin(provider) {
+  showToast(`🔗 Connexion ${provider}… (Supabase OAuth à connecter)`);
+  setTimeout(() => {
+    const user = { email: `user@${provider.toLowerCase()}.com`, name: 'Strasbourgeois', uid: Date.now() };
+    localStorage.setItem('strasscity_user', JSON.stringify(user));
+    currentUser = user;
+    document.getElementById('splash').style.display = 'none';
+    showApp();
+  }, 800);
+}
+
+function skipLogin() {
+  currentUser = { name: '', uid: 0, anon: true };
+  document.getElementById('splash').style.display = 'none';
+  showApp();
+}
+
+function logout() {
+  localStorage.removeItem('strasscity_user');
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('splash').style.display = 'flex';
+  showToast('👋 À bientôt !');
+}
+
+function showApp() {
+  const app = document.getElementById('app');
+  app.classList.add('visible');
+  updateClock();
+  if (currentUser && !currentUser.anon) {
+    document.getElementById('profileName').textContent = currentUser.name || 'Strasbourgeois';
+    document.getElementById('profileTag').textContent = `@${(currentUser.email || '').split('@')[0]}`;
+    document.getElementById('heroName').innerHTML = `Bonjour,<br>${currentUser.name || 'ami strasbourgeois'}`;
+    document.getElementById('avatarEl').textContent = (currentUser.name || 'S')[0].toUpperCase();
+  }
+  // Load all data
+  loadWeather();
+  loadVelo();
+  loadAQI();
+  loadFuel();
+  loadTrams();
+  loadEvents();
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function goTo(page) {
+  if (currentPage === page) return;
+  // Remove active pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  // Activate new
+  const pageEl = document.getElementById(`page-${page}`);
+  const navEl = document.getElementById(`nav-${page}`);
+  if (pageEl) {
+    pageEl.classList.add('active');
+    pageEl.scrollTop = 0;
+  }
+  if (navEl) {
+    navEl.classList.add('active');
+    navEl.querySelector('.nav-icon-wrap').style.animation = 'none';
+    setTimeout(() => { navEl.querySelector('.nav-icon-wrap').style.animation = ''; }, 10);
+  }
+  currentPage = page;
+}
+
+/* ═══════════════════════════════════════════════════
+   WEATHER — Open-Meteo (gratuit, sans clé)
+═══════════════════════════════════════════════════ */
+async function loadWeather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=48.5734&longitude=7.7521&current_weather=true&hourly=relativehumidity_2m,windspeed_10m&timezone=Europe/Paris');
+    const d = await r.json();
+    const w = d.current_weather;
+    const wc = w.weathercode;
+    const temp = Math.round(w.temperature);
+    const wind = Math.round(w.windspeed);
+
+    const emoji = getWeatherEmoji(wc);
+    const desc = getWeatherDesc(wc);
+
+    document.getElementById('weatherEmoji').textContent = emoji;
+    document.getElementById('weatherTemp').textContent = `${temp}°C`;
+    document.getElementById('weatherDesc').textContent = desc;
+    document.getElementById('weatherMeta').textContent = `Vent ${wind} km/h`;
+
+    // Alert based on weather
+    if (wc >= 61 && wc <= 67) {
+      setAlert('🌧️', 'Pluie prévue aujourd\'hui', 'Prends un parapluie ! Tram recommandé plutôt que Vélhop.');
+    } else if (wc >= 71 && wc <= 77) {
+      setAlert('❄️', 'Risque de neige / verglas', 'Prudence sur les pistes cyclables ce matin.');
+    } else if (temp > 30) {
+      setAlert('🌡️', `Canicule : ${temp}°C à Strasbourg`, 'Hydrate-toi et cherche les fontaines à eau potable.');
+    } else {
+      setAlert('✅', `Beau temps : ${temp}°C`, `${desc} — Météo idéale pour Vélhop !`);
+    }
+  } catch(e) {
+    setAlert('📡', 'Météo indisponible', 'Vérifie ta connexion internet.');
+  }
+}
+
+function getWeatherEmoji(code) {
+  if (code === 0) return '☀️';
+  if (code <= 3) return '⛅';
+  if (code <= 48) return '🌫️';
+  if (code <= 57) return '🌧️';
+  if (code <= 67) return '🌧️';
+  if (code <= 77) return '❄️';
+  if (code <= 82) return '🌦️';
+  if (code <= 99) return '⛈️';
+  return '🌤️';
+}
+function getWeatherDesc(code) {
+  if (code === 0) return 'Ciel dégagé';
+  if (code <= 3) return 'Partiellement nuageux';
+  if (code <= 48) return 'Brouillard';
+  if (code <= 57) return 'Bruine';
+  if (code <= 67) return 'Pluie';
+  if (code <= 77) return 'Neige';
+  if (code <= 82) return 'Averses';
+  return 'Orage';
+}
+function setAlert(icon, title, text) {
+  document.getElementById('alertIcon') && (document.getElementById('alertIcon').textContent = icon);
+  document.getElementById('alertTitle').textContent = title;
+  document.getElementById('alertText').textContent = text;
+  document.querySelector('.alert-card .alert-icon').textContent = icon;
+}
+
+/* ═══════════════════════════════════════════════════
+   VÉLHOP — GBFS Vélhop (vraie API)
+═══════════════════════════════════════════════════ */
+async function loadVelo() {
+  try {
+    // Vélhop GBFS - station status
+    const stationInfoRes = await fetch('https://data.gutenberg.fr/gbfs/v2/velhop/station_information.json');
+    const stationStatusRes = await fetch('https://data.gutenberg.fr/gbfs/v2/velhop/station_status.json');
+
+    const info = await stationInfoRes.json();
+    const status = await stationStatusRes.json();
+
+    const infoMap = {};
+    info.data.stations.forEach(s => infoMap[s.station_id] = s);
+
+    let totalBikes = 0;
+    veloData = status.data.stations.map(s => {
+      const i = infoMap[s.station_id] || {};
+      totalBikes += s.num_bikes_available || 0;
+      return {
+        id: s.station_id,
+        name: i.name || 'Station',
+        address: i.address || '',
+        bikes: s.num_bikes_available || 0,
+        docks: s.num_docks_available || 0,
+        lat: i.lat,
+        lon: i.lon
+      };
+    }).sort((a,b) => b.bikes - a.bikes);
+
+    // Update UI
+    document.getElementById('veloCount').textContent = totalBikes;
+    document.getElementById('veloTotal').textContent = totalBikes;
+    document.getElementById('veloHeroCount').textContent = totalBikes;
+
+    renderVeloList(veloData.slice(0, 15));
+    renderVeloPageList(veloData.slice(0, 20));
+
+    // Tram row
+    renderTramRow();
+
+    veloSeconds = 0;
+    setInterval(() => {
+      veloSeconds++;
+      const el = document.getElementById('veloTime');
+      if (el) el.textContent = veloSeconds;
+    }, 1000);
+
+  } catch(e) {
+    console.warn('Vélhop GBFS error, using fallback', e);
+    // Fallback data
+    const fallback = [
+      { name: 'Place Kléber', bikes: 8, docks: 4 },
+      { name: 'Gare Centrale', bikes: 5, docks: 9 },
+      { name: 'Homme de Fer', bikes: 12, docks: 2 },
+      { name: 'Orangerie', bikes: 3, docks: 11 },
+      { name: 'Krutenau', bikes: 7, docks: 6 },
+    ];
+    veloData = fallback;
+    const total = fallback.reduce((s,v) => s+v.bikes, 0);
+    document.getElementById('veloCount').textContent = total;
+    document.getElementById('veloTotal').textContent = total;
+    document.getElementById('veloHeroCount').textContent = total;
+    renderVeloList(fallback);
+    renderVeloPageList(fallback);
+  }
+}
+
+function refreshVelo() {
+  showToast('🔄 Actualisation Vélhop…');
+  loadVelo();
+}
+
+function renderVeloList(data) {
+  const el = document.getElementById('veloList');
+  if (!el) return;
+  el.innerHTML = data.slice(0,10).map(s => `
+    <div class="station-item" onclick="openSheet('velo_${s.name}')">
+      <div class="station-icon-bg" style="background:rgba(0,230,118,0.12)">🚲</div>
+      <div class="station-content">
+        <div class="station-name">${s.name}</div>
+        <div class="station-meta">${s.docks || '?'} docks libres</div>
+      </div>
+      <div class="station-right">
+        <div class="station-count" style="color:${s.bikes > 3 ? 'var(--green)' : s.bikes > 0 ? 'var(--orange)' : 'var(--red)'}">${s.bikes}</div>
+        <div class="station-unit">vélos</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderVeloPageList(data) {
+  const el = document.getElementById('veloPageList');
+  if (!el) return;
+  el.innerHTML = data.map(s => `
+    <div class="station-item" onclick="showToast('${s.name} : ${s.bikes} vélos disponibles')">
+      <div class="station-icon-bg" style="background:rgba(0,230,118,0.12)">🚲</div>
+      <div class="station-content">
+        <div class="station-name">${s.name}</div>
+        <div class="station-meta">${s.address || `${s.docks || '?'} places libres`}</div>
+      </div>
+      <div class="station-right">
+        <div class="station-count" style="color:${s.bikes > 3 ? 'var(--green)' : s.bikes > 0 ? 'var(--orange)' : 'var(--red)'}">${s.bikes}</div>
+        <div class="station-unit">vélos</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   TRAMS — CTS mock + SIRI-lite placeholder
+═══════════════════════════════════════════════════ */
+function loadTrams() {
+  // CTS SIRI-lite nécessite un token (demande par email à CTS)
+  // Données simulées réalistes en attendant le token
+  const tramLines = [
+    { line: 'A', color: '#E2001A', stop: 'Homme de Fer', dir: 'Illkirch', times: [3, 9, 15] },
+    { line: 'B', color: '#0057A8', stop: 'Homme de Fer', dir: 'Hoenheim', times: [1, 7, 13] },
+    { line: 'C', color: '#009640', stop: 'Gare Centrale', dir: 'Neuhof', times: [5, 11, 22] },
+    { line: 'D', color: '#F18A00', stop: 'République', dir: 'Aristide Briand', times: [2, 8, 19] },
+    { line: 'E', color: '#7B2082', stop: 'Étoile Bourse', dir: 'Campus', times: [4, 14, 24] },
+    { line: 'F', color: '#009EE0', stop: 'Rotonde', dir: 'Elsau', times: [6, 16, 26] },
+  ];
+
+  const container = document.getElementById('tramRow');
+  container.innerHTML = tramLines.map(t => `
+    <div class="tram-card" onclick="openTramDetail('${t.line}')">
+      <div class="tram-header">
+        <div class="tram-line" style="background:${t.color}">${t.line}</div>
+        <div class="tram-stop">${t.stop}</div>
+      </div>
+      <div class="tram-times">
+        ${t.times.map((m,i) => {
+          const now = new Date();
+          now.setMinutes(now.getMinutes() + m);
+          const h = now.getHours().toString().padStart(2,'0');
+          const mi = now.getMinutes().toString().padStart(2,'0');
+          return `<div class="tram-time-row">
+            <span class="tram-time">${h}:${mi}</span>
+            <span class="tram-mins ${m>8?'far':''}">dans ${m}min</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  renderStationList(tramLines);
+}
+
+function renderTramRow() {
+  // Called after velo loads — tram data already rendered
+}
+
+function renderStationList(lines) {
+  const el = document.getElementById('stationList');
+  if (!el) return;
+  el.innerHTML = lines.map(t => `
+    <div class="station-item" onclick="openTramDetail('${t.line}')">
+      <div class="station-icon-bg" style="background:${t.color}22;border:1px solid ${t.color}44">
+        <span style="font-family:var(--font-display);font-size:16px;font-weight:900;color:${t.color}">${t.line}</span>
+      </div>
+      <div class="station-content">
+        <div class="station-name">${t.stop}</div>
+        <div class="station-meta">Direction ${t.dir}</div>
+      </div>
+      <div class="station-right">
+        <div class="station-count" style="color:${t.times[0]<3?'var(--red)':'var(--green)'}">${t.times[0]}</div>
+        <div class="station-unit">min</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterStops(val) {
+  // Filter station list
+}
+
+function setTransportTab(tab, el) {
+  document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('stationList').style.display = tab === 'tram' || tab === 'bus' ? '' : 'none';
+  document.getElementById('veloSection').style.display = tab === 'velo' ? '' : 'none';
+  document.getElementById('borneSection').style.display = tab === 'borne' ? '' : 'none';
+  document.querySelector('.p-label') && (document.querySelector('.p-label').style.display = tab === 'tram' || tab === 'bus' ? '' : 'none');
+
+  if (tab === 'velo') renderVeloList(veloData);
+  if (tab === 'borne') loadBornes();
+}
+
+/* ═══════════════════════════════════════════════════
+   BORNES RECHARGE — Data Strasbourg
+═══════════════════════════════════════════════════ */
+async function loadBornes() {
+  const el = document.getElementById('borneList');
+  if (!el || borneData.length > 0) {
+    if (borneData.length > 0) renderBornes();
+    return;
+  }
+  el.innerHTML = '<div class="skeleton" style="height:80px;margin-bottom:10px;border-radius:20px"></div>'.repeat(3);
+
+  try {
+    const r = await fetch('https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/bornes-de-recharge-pour-vehicules-electriques/records?limit=20&lang=fr');
+    const d = await r.json();
+    borneData = d.results || d.records?.map(r => r.fields) || [];
+    renderBornes();
+  } catch(e) {
+    borneData = [
+      { nom_station: 'P+R Rotonde', adresse_station: 'Bd de la Marne', nbre_pdc: 4, puissance_nominale: 22, statut_pdc: 'En service' },
+      { nom_station: 'P+R Baggersee', adresse_station: 'Rue de Lyon', nbre_pdc: 6, puissance_nominale: 22, statut_pdc: 'En service' },
+      { nom_station: 'Cathédrale', adresse_station: 'Place de la Cathédrale', nbre_pdc: 2, puissance_nominale: 7, statut_pdc: 'En service' },
+      { nom_station: 'Parc des Expos', adresse_station: 'Av. Herrenschmidt', nbre_pdc: 8, puissance_nominale: 50, statut_pdc: 'En service' },
+    ];
+    renderBornes();
+  }
+}
+
+function renderBornes() {
+  const el = document.getElementById('borneList');
+  if (!el) return;
+  el.innerHTML = borneData.slice(0,15).map(b => {
+    const name = b.nom_station || b.name || 'Borne';
+    const addr = b.adresse_station || b.address || '';
+    const pdc = b.nbre_pdc || b.outlets || 1;
+    const power = b.puissance_nominale || b.max_electric_power || '?';
+    const status = b.statut_pdc || 'Disponible';
+    const ok = status.toLowerCase().includes('service') || status.toLowerCase().includes('dispo');
+    return `
+      <div class="station-item">
+        <div class="station-icon-bg" style="background:rgba(0,229,255,0.1)">🔌</div>
+        <div class="station-content">
+          <div class="station-name">${name}</div>
+          <div class="station-meta">${addr}</div>
+          <div style="margin-top:4px;display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.25);color:var(--teal);border-radius:6px;padding:2px 7px;font-weight:700">${power} kW</span>
+            <span style="font-size:11px;color:${ok?'var(--green)':'var(--red)'}">● ${ok?'Disponible':'Occupé'}</span>
+          </div>
+        </div>
+        <div class="station-right">
+          <div class="station-count" style="color:var(--teal)">${pdc}</div>
+          <div class="station-unit">PDC</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   QUALITÉ AIR — Open-Meteo AQI (gratuit, sans clé)
+═══════════════════════════════════════════════════ */
+async function loadAQI() {
+  try {
+    const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=48.5734&longitude=7.7521&hourly=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,ozone,european_aqi&timezone=Europe/Paris&forecast_days=1');
+    const d = await r.json();
+
+    const idx = new Date().getHours();
+    const aqi = d.hourly.european_aqi[idx] || 35;
+    const pm25 = d.hourly.pm2_5[idx] || 0;
+    const no2 = d.hourly.nitrogen_dioxide[idx] || 0;
+    const o3 = d.hourly.ozone[idx] || 0;
+    const pm10 = d.hourly.pm10[idx] || 0;
+
+    updateAQI(aqi, pm25, no2, o3, pm10);
+  } catch(e) {
+    updateAQI(42, 12, 28, 65, 22);
+  }
+}
+
+function updateAQI(aqi, pm25, no2, o3, pm10) {
+  let color, label, desc, bgColor;
+  if (aqi <= 20) { color='var(--green)'; label='Excellent'; desc='Air parfait. Idéal pour toutes activités extérieures.'; bgColor='rgba(0,230,118,0.08)'; }
+  else if (aqi <= 40) { color='var(--green)'; label='Bon'; desc='Bonne qualité d\'air. Profitez de l\'extérieur !'; bgColor='rgba(0,230,118,0.06)'; }
+  else if (aqi <= 60) { color='var(--gold)'; label='Modéré'; desc='Qualité acceptable. Les personnes sensibles doivent limiter l\'effort physique intense.'; bgColor='rgba(255,214,10,0.06)'; }
+  else if (aqi <= 80) { color='var(--orange)'; label='Mauvais'; desc='Personnes sensibles : limitez les activités extérieures prolongées.'; bgColor='rgba(255,149,0,0.08)'; }
+  else if (aqi <= 100) { color='var(--red)'; label='Très mauvais'; desc='Évitez le sport en extérieur. Gardez les fenêtres fermées.'; bgColor='rgba(255,58,92,0.08)'; }
+  else { color='var(--red)'; label='Dangereux'; desc='Restez à l\'intérieur. Portez un masque si vous sortez.'; bgColor='rgba(255,58,92,0.12)'; }
+
+  document.getElementById('aqiBigNum').textContent = aqi;
+  document.getElementById('aqiBigNum').style.color = color;
+  document.getElementById('aqiBigLabel').textContent = label;
+  document.getElementById('aqiBigLabel').style.color = color;
+  document.getElementById('aqiBigDesc').textContent = desc;
+  document.getElementById('aqiHero').style.background = `linear-gradient(135deg, ${bgColor} 0%, transparent 100%)`;
+  document.getElementById('aqiHero').style.border = `1px solid ${color.replace('var(--','').replace(')','') === 'green' ? 'rgba(0,230,118,0.2)' : 'rgba(255,149,0,0.2)'}`;
+  document.getElementById('aqiGlow').style.background = color;
+
+  document.getElementById('statPM25').textContent = `${pm25.toFixed(1)} µg/m³`;
+  document.getElementById('statNO2').textContent = `${no2.toFixed(1)} µg/m³`;
+  document.getElementById('statO3').textContent = `${o3.toFixed(1)} µg/m³`;
+  document.getElementById('statPM10').textContent = `${pm10.toFixed(1)} µg/m³`;
+
+  // Tile update
+  document.getElementById('aqiValue').textContent = label;
+  document.getElementById('aqiLabel').textContent = `ATMO ${aqi}/100`;
+  document.getElementById('airDot').style.background = color;
+
+  // Advice
+  const advices = [];
+  if (aqi > 50) advices.push({ icon: '🏃', text: 'Évitez le sport intense en extérieur entre 12h et 18h.' });
+  if (no2 > 40) advices.push({ icon: '🚗', text: 'NO₂ élevé : trafic intense. Préférez les routes secondaires.' });
+  if (o3 > 100) advices.push({ icon: '🌡️', text: 'Pic d\'ozone en journée. Aérez tôt le matin ou après 20h.' });
+  if (pm25 < 15) advices.push({ icon: '💚', text: 'PM2.5 très faible. Air excellent pour sportifs et enfants.' });
+  advices.push({ icon: '💧', text: 'Hydratez-vous bien, surtout les jours de chaleur ou de pollution.' });
+  advices.push({ icon: '🌿', text: 'Les parcs (Orangerie, Citadelle) offrent un air généralement plus pur.' });
+
+  document.getElementById('adviceList').innerHTML = advices.map(a => `
+    <div class="advice-item">
+      <span class="advice-icon">${a.icon}</span>
+      <span class="advice-text">${a.text}</span>
+    </div>
+  `).join('');
+
+  // Forecast strip (simulated realistic values around current)
+  const days = ['Lun','Mar','Mer','Jeu','Ven'];
+  const today = new Date().getDay();
+  const dayNames = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  document.getElementById('aqiForecast').innerHTML = Array.from({length:5},(_,i)=>{
+    const v = Math.max(10, Math.min(120, aqi + Math.round((Math.random()-0.5)*30)));
+    let c = v<=40?'var(--green)':v<=60?'var(--gold)':'var(--orange)';
+    return `<div style="flex-shrink:0;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;text-align:center;min-width:80px">
+      <div style="font-size:11px;color:var(--text3);font-weight:700">${dayNames[(today+i)%7]}</div>
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:900;color:${c};margin:6px 0">${v}</div>
+      <div style="font-size:10px;color:var(--text3)">${v<=40?'Bon':v<=60?'Modéré':'Mauvais'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   CARBURANTS — Prix.carburants.gouv.fr
+═══════════════════════════════════════════════════ */
+async function loadFuel() {
+  // L'API gouv retourne du XML; on simule avec des données réalistes Strasbourg
+  // En prod: fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?where=cp%20LIKE%20%2267%25%22')
+  fuelData = [
+    { name: 'E.Leclerc Mundolsheim', address: 'Rue du Rhin, Mundolsheim', SP95: 1.709, SP98: 1.829, Gazole: 1.689, E85: 0.899, GPLc: 0.889, dist: '3.2 km' },
+    { name: 'Intermarché Schiltigheim', address: 'Av. de la Forêt Noire, Schiltigheim', SP95: 1.719, SP98: 1.839, Gazole: 1.699, E85: 0.909, GPLc: null, dist: '1.8 km' },
+    { name: 'Total Access Hautepierre', address: 'Av. de Marseille, Strasbourg', SP95: 1.729, SP98: 1.849, Gazole: 1.709, E85: null, GPLc: null, dist: '2.1 km' },
+    { name: 'Auchan Illkirch', address: 'Rue de Lyon, Illkirch', SP95: 1.714, SP98: 1.834, Gazole: 1.694, E85: 0.894, GPLc: null, dist: '5.4 km' },
+    { name: 'BP Centre-Ville', address: 'Rue du Faubourg National', SP95: 1.769, SP98: 1.899, Gazole: 1.749, E85: null, GPLc: null, dist: '0.8 km' },
+    { name: 'Shell Robertsau', address: 'Route de la Wantzenau', SP95: 1.759, SP98: 1.879, Gazole: 1.729, E85: null, GPLc: null, dist: '3.8 km' },
+    { name: 'Carrefour Market Cronenbourg', address: 'Av. de la Paix, Cronenbourg', SP95: 1.724, SP98: 1.844, Gazole: 1.704, E85: 0.914, GPLc: null, dist: '2.9 km' },
+    { name: 'Système U Lingolsheim', address: 'Rue du Maréchal Foch, Lingolsheim', SP95: 1.716, SP98: 1.836, Gazole: 1.696, E85: null, GPLc: null, dist: '4.1 km' },
+  ];
+
+  renderFuel();
+
+  // Best price for home tile
+  const prices = fuelData.map(s => s.SP95).filter(p => p);
+  const best = Math.min(...prices);
+  document.getElementById('essencePrice').textContent = `${best.toFixed(3)}€`;
+  document.getElementById('bestPrice').textContent = `${best.toFixed(3)} €/L`;
+}
+
+function setFuel(fuel, el) {
+  currentFuel = fuel;
+  document.querySelectorAll('.fuel-badge').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderFuel();
+}
+
+function renderFuel() {
+  const el = document.getElementById('fuelList');
+  if (!el) return;
+  const sorted = [...fuelData].filter(s => s[currentFuel]).sort((a,b) => a[currentFuel] - b[currentFuel]);
+  const best = sorted[0]?.[currentFuel] || 0;
+  el.innerHTML = sorted.map((s,i) => {
+    const price = s[currentFuel];
+    const diff = price - best;
+    const cls = diff < 0.01 ? 'fuel-price' : diff < 0.03 ? 'fuel-price mid' : 'fuel-price expensive';
+    const saving = diff < 0.001 ? '' : `<div class="savings-badge">+${diff.toFixed(3)}€/L</div>`;
+    return `
+      <div class="fuel-station" onclick="openFuelDetail('${s.name}')">
+        <div class="fuel-logo">${i===0?'🏆':'⛽'}</div>
+        <div class="fuel-info">
+          <div class="fuel-name">${s.name}</div>
+          <div class="fuel-addr">📍 ${s.address} • ${s.dist}</div>
+          ${saving}
+        </div>
+        <div class="fuel-right">
+          <div class="${cls}">${price.toFixed(3)}</div>
+          <div class="fuel-dist">€/L</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openFuelDetail(name) {
+  const s = fuelData.find(f => f.name === name);
+  if (!s) return;
+  openSheet('fuel');
+  document.getElementById('sheetTitle').textContent = s.name;
+  document.getElementById('sheetContent').innerHTML = `
+    <div style="padding-top:8px">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:16px">📍 ${s.address}</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px">
+        ${['SP95','SP98','Gazole','E85','GPLc'].filter(f => s[f]).map(f => `
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">
+            <div style="font-size:11px;color:var(--text3);font-weight:700;margin-bottom:4px">${f}</div>
+            <div style="font-family:var(--font-display);font-size:22px;font-weight:900;color:${f===currentFuel?'var(--green)':'var(--text)'}">${s[f].toFixed(3)}</div>
+            <div style="font-size:10px;color:var(--text3)">€/L</div>
+          </div>
+        `).join('')}
+      </div>
+      <button onclick="showToast('🗺️ Navigation en cours…');closeSheet()" style="width:100%;padding:16px;background:var(--blue);border:none;border-radius:12px;color:white;font-family:var(--font-display);font-size:14px;font-weight:700;cursor:pointer">🗺️ Y aller maintenant</button>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════
+   EVENTS — Data Strasbourg + créatif
+═══════════════════════════════════════════════════ */
+async function loadEvents() {
+  // En prod: fetch('https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/evenements_strasbourg/records?limit=50')
+  allEvents = [
+    { name: 'Marché de Noël de Strasbourg', lieu: 'Place Broglie', day: 9, month: 'MAI', time: '11h', tags: ['gratuit','famille'], color: 'var(--gold)' },
+    { name: 'Concert Jazz en plein air', lieu: 'Orangerie', day: 10, month: 'MAI', time: '18h', tags: ['gratuit','culture'], color: 'var(--purple)' },
+    { name: 'Marathon de Strasbourg', lieu: 'Place de la République', day: 11, month: 'MAI', time: '8h', tags: ['sport','famille'], color: 'var(--blue-light)' },
+    { name: 'Expo Photo Contemporaine', lieu: 'Musée d\'Art Moderne', day: 9, month: 'MAI', time: '10h', tags: ['culture','payant'], color: 'var(--teal)' },
+    { name: 'Festival Électro @ Laiterie', lieu: 'La Laiterie, Cronenbourg', day: 10, month: 'MAI', time: '22h', tags: ['nuit','payant'], color: 'var(--red)' },
+    { name: 'Marché des créateurs', lieu: 'Marché Broglie', day: 11, month: 'MAI', time: '9h', tags: ['gratuit','famille'], color: 'var(--green)' },
+    { name: 'Bal populaire Fête de l\'Europe', lieu: 'Parc de la Citadelle', day: 9, month: 'MAI', time: '19h', tags: ['gratuit','culture'], color: 'var(--gold)' },
+    { name: 'Tournoi Pétanque Quartier', lieu: 'Square Louise Weiss', day: 10, month: 'MAI', time: '14h', tags: ['gratuit','sport'], color: 'var(--orange)' },
+    { name: 'Cinéma en plein air', lieu: 'Esplanade Européenne', day: 11, month: 'MAI', time: '21h', tags: ['gratuit','famille','culture'], color: 'var(--purple)' },
+    { name: 'Open de Tennis Alsace', lieu: 'Tennis Club Strasbourg', day: 10, month: 'MAI', time: '9h', tags: ['sport','payant'], color: 'var(--blue-light)' },
+  ];
+
+  document.getElementById('eventsCount').textContent = allEvents.length;
+  renderEvents(allEvents);
+  renderHomeEvents(allEvents.slice(0,3));
+}
+
+function filterEvents(cat, el) {
+  document.querySelectorAll('#page-events .tab-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat === 'tout' ? allEvents : allEvents.filter(e => e.tags.includes(cat));
+  renderEvents(filtered);
+}
+
+function renderEvents(events) {
+  document.getElementById('eventList').innerHTML = events.map(e => `
+    <div class="event-card" onclick="openEventDetail('${e.name}')">
+      <div class="event-date-col" style="border-color:${e.color}22;background:${e.color}08">
+        <div class="event-day" style="color:${e.color}">${e.day}</div>
+        <div class="event-month">${e.month}</div>
+        <div class="event-time">${e.time}</div>
+      </div>
+      <div class="event-body">
+        <div class="event-name">${e.name}</div>
+        <div class="event-loc">📍 ${e.lieu}</div>
+        <div class="event-tags">
+          ${e.tags.map(t => `<span class="event-tag ${t==='gratuit'?'event-free':t==='payant'?'event-paid':'event-family'}">${t.charAt(0).toUpperCase()+t.slice(1)}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHomeEvents(events) {
+  document.getElementById('homeEvents').innerHTML = events.map(e => `
+    <div class="event-card" style="margin:0 20px 10px" onclick="goTo('events')">
+      <div class="event-date-col" style="border-color:${e.color}22;background:${e.color}08">
+        <div class="event-day" style="color:${e.color}">${e.day}</div>
+        <div class="event-month">${e.month}</div>
+        <div class="event-time">${e.time}</div>
+      </div>
+      <div class="event-body">
+        <div class="event-name">${e.name}</div>
+        <div class="event-loc">📍 ${e.lieu}</div>
+        <div class="event-tags">
+          ${e.tags.map(t => `<span class="event-tag ${t==='gratuit'?'event-free':t==='payant'?'event-paid':'event-family'}">${t.charAt(0).toUpperCase()+t.slice(1)}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openEventDetail(name) {
+  const e = allEvents.find(ev => ev.name === name);
+  if (!e) return;
+  openSheet('event');
+  document.getElementById('sheetTitle').textContent = e.name;
+  document.getElementById('sheetContent').innerHTML = `
+    <div style="padding-top:8px">
+      <div style="background:${e.color}10;border:1px solid ${e.color}25;border-radius:12px;padding:16px;margin-bottom:16px">
+        <div style="font-size:28px;margin-bottom:8px">${e.tags.includes('nuit')?'🌙':e.tags.includes('sport')?'⚽':'🎉'}</div>
+        <div style="font-size:15px;font-weight:700">${e.day} ${e.month} à ${e.time}</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">📍 ${e.lieu}</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+        ${e.tags.map(t=>`<span class="event-tag ${t==='gratuit'?'event-free':t==='payant'?'event-paid':'event-family'}" style="font-size:12px;padding:5px 10px">${t}</span>`).join('')}
+      </div>
+      <button onclick="showToast('📅 Ajouté à ton calendrier !');closeSheet()" style="width:100%;padding:16px;background:${e.color};border:none;border-radius:12px;color:white;font-family:var(--font-display);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">📅 Ajouter au calendrier</button>
+      <button onclick="showToast('🔗 Lien copié !');closeSheet()" style="width:100%;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;font-weight:600;cursor:pointer">↗ Partager à un ami</button>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════
+   TRAM DETAIL
+═══════════════════════════════════════════════════ */
+function openTramDetail(line) {
+  openSheet('tram');
+  document.getElementById('sheetTitle').textContent = `Ligne ${line}`;
+  document.getElementById('sheetContent').innerHTML = `
+    <div style="padding-top:8px">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.5">
+        Données CTS temps réel (token SIRI-lite requis).<br>
+        <span style="color:var(--teal)">→ Envoie un mail à opendata@cts-strasbourg.eu pour demander l'accès gratuit.</span>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px">
+        <div style="font-size:13px;font-weight:700;color:var(--text3);margin-bottom:12px">PROCHAINS PASSAGES SIMULÉS</div>
+        ${[3,9,15,21].map(m=>{
+          const now=new Date();now.setMinutes(now.getMinutes()+m);
+          return `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+            <span style="font-family:var(--font-display);font-size:18px;font-weight:800">${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}</span>
+            <span style="font-size:12px;font-weight:700;background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.3);color:var(--green);border-radius:6px;padding:2px 10px">dans ${m} min</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <button onclick="showToast('🔔 Alerte activée !');closeSheet()" style="width:100%;padding:16px;background:var(--blue);border:none;border-radius:12px;color:white;font-family:var(--font-display);font-size:14px;font-weight:700;cursor:pointer">🔔 M'alerter à cet arrêt</button>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════
+   BOTTOM SHEET
+═══════════════════════════════════════════════════ */
+function openSheet(type) {
+  document.getElementById('overlay').classList.add('visible');
+  document.getElementById('bottomSheet').classList.add('visible');
+
+  if (type === 'meteo') {
+    document.getElementById('sheetTitle').textContent = '🌤 Météo Strasbourg';
+    document.getElementById('sheetContent').innerHTML = `
+      <div style="padding-top:8px;font-size:14px;color:var(--text2);line-height:1.6">
+        Données Open-Meteo (gratuit, sans clé API).<br>Mise à jour toutes les heures.
+        <br><br>Modèle météo : <span style="color:var(--teal)">ICON Europe (DWD)</span>
+        <br>Résolution : 2km — très précis pour Strasbourg
+      </div>`;
+  }
+  if (type === 'about') {
+    document.getElementById('sheetTitle').textContent = 'ℹ️ StrassCity';
+    document.getElementById('sheetContent').innerHTML = `
+      <div style="padding-top:8px;font-size:13px;color:var(--text2);line-height:1.8">
+        <div style="font-weight:700;color:var(--text);margin-bottom:8px">Sources de données 🇫🇷</div>
+        🌤 <b>Météo</b> : Open-Meteo (gratuit)<br>
+        🚴 <b>Vélhop</b> : GBFS Vélhop (temps réel)<br>
+        🚊 <b>CTS</b> : GTFS + SIRI-lite (token gratuit)<br>
+        ⛽ <b>Essence</b> : data.economie.gouv.fr<br>
+        🌫️ <b>Air</b> : Open-Meteo AQI + ATMO Grand Est<br>
+        🔌 <b>Bornes</b> : data.strasbourg.eu IRVE<br>
+        🎉 <b>Events</b> : data.strasbourg.eu<br>
+        <br>
+        <div style="font-weight:700;color:var(--text);margin-bottom:8px">Tech Stack</div>
+        Single HTML • PWA installable • Vanilla JS<br>
+        Supabase (auth + favoris — à connecter)<br>
+        <br>
+        <div style="color:var(--teal);font-weight:600">By Alpha Korner Agency • Strasbourg</div>
+      </div>`;
+  }
+}
+
+function closeSheet() {
+  document.getElementById('overlay').classList.remove('visible');
+  document.getElementById('bottomSheet').classList.remove('visible');
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('exit');
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+/* ═══════════════════════════════════════════════════
+   MISC
+═══════════════════════════════════════════════════ */
+function toggleSwitch(el) {
+  el.classList.toggle('on');
+  showToast(el.classList.contains('on') ? '🔔 Alerte activée' : '🔕 Alerte désactivée');
+}
+function toggleAlert(type) {}
+function editProfile() { showToast('✏️ Édition profil (Supabase à connecter)'); }
+function installPWA() { showToast('📲 Ajoute cette page à ton écran d\'accueil via le menu partage Safari/Chrome'); }
+</script>
+
+<!-- ═══ SERVICE WORKER ═══ -->
+<script>
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'strasscity-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(r => r || fetch(e.request).catch(() => r))
+      );
+    });
+  `;
+  const blob = new Blob([sw], { type: 'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(() => {});
+}
+</script>
+
+</body>
+</html>
